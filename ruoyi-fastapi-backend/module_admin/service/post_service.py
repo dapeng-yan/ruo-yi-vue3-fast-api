@@ -21,6 +21,15 @@ class PostService:
         return post_list_result
 
     @classmethod
+    async def get_post_user_list_services(cls, query_db: AsyncSession, post_id: int,
+                                          query_object: PostUserPageQueryModel):
+        """校验岗位存在后查询其关联用户。"""
+        post = await PostDao.get_post_detail_by_id(query_db, post_id)
+        if not post:
+            return None
+        return await PostDao.get_post_user_list(query_db, post_id, query_object)
+
+    @classmethod
     async def add_post_services(cls, query_db: AsyncSession, page_object: PostModel):
         """
         新增岗位信息service

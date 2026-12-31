@@ -1,6 +1,7 @@
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from module_admin.entity.do.post_do import SysPost
+from module_admin.entity.do.user_do import SysUser, SysUserPost
 from module_admin.entity.vo.post_vo import *
 from utils.page_util import PageUtil
 
@@ -76,6 +77,25 @@ class PostDao:
         post_list = await PageUtil.paginate(db, query, query_object.page_num, query_object.page_size, is_page)
 
         return post_list
+
+    @classmethod
+    async def get_post_user_list(cls, db: AsyncSession, post_id: int,
+                                 query_object: PostUserPageQueryModel):
+        """查询岗位已分配的正常用户。"""
+        query = select(SysUser).join(
+            SysUserPost, SysUser.user_id == SysUserPost.user_id
+        ).where(
+            SysUserPost.post_id == post_id,
+            SysUser.del_flag == '0',
+            SysUser.status == '0',
+            SysUser.user_name.like(f'%{query_object.user_name}%')
+            if query_object.user_name else True,
+            SysUser.nick_name.like(f'%{query_object.nick_name}%')
+            if query_object.nick_name else True,
+        ).order_by(SysUser.user_id).distinct()
+        return await PageUtil.paginate(
+            db, query, query_object.page_num, query_object.page_size, True
+        )
 
     @classmethod
     async def add_post_dao(cls, db: AsyncSession, post: PostModel):

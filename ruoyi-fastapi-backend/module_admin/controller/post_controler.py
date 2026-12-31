@@ -91,6 +91,25 @@ async def query_detail_system_post(request: Request, post_id: int, query_db: Asy
         return ResponseUtil.error(msg=str(e))
 
 
+@postController.get("/{post_id}/users", response_model=PageResponseModel,
+                    dependencies=[Depends(CheckUserInterfaceAuth('system:post:query'))])
+async def get_system_post_users(
+    request: Request,
+    post_id: int,
+    query: PostUserPageQueryModel = Depends(PostUserPageQueryModel.as_query),
+    query_db: AsyncSession = Depends(get_db),
+):
+    """分页查询岗位已分配用户。"""
+    try:
+        result = await PostService.get_post_user_list_services(query_db, post_id, query)
+        if result is None:
+            return ResponseUtil.failure(msg='岗位不存在')
+        return ResponseUtil.success(model_content=result)
+    except Exception as e:
+        logger.exception(e)
+        return ResponseUtil.error(msg=str(e))
+
+
 @postController.post("/export", dependencies=[Depends(CheckUserInterfaceAuth('system:post:export'))])
 @log_decorator(title='岗位管理', business_type=5)
 async def export_system_post_list(request: Request, post_page_query: PostPageQueryModel = Depends(PostPageQueryModel.as_form), query_db: AsyncSession = Depends(get_db)):

@@ -41,6 +41,17 @@ class PostPageQueryModel(PostQueryModel):
     page_size: int = 10
 
 
+@as_query
+class PostUserPageQueryModel(BaseModel):
+    """岗位关联用户分页查询模型"""
+    model_config = ConfigDict(alias_generator=to_camel)
+
+    user_name: Optional[str] = None
+    nick_name: Optional[str] = None
+    page_num: int = 1
+    page_size: int = 10
+
+
 class DeletePostModel(BaseModel):
     """
     删除岗位模型
